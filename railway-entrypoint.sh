@@ -46,6 +46,24 @@ HTML
 if [ "${1:-}" = "--configured" ]; then
   page "GitLab is starting" "<p>GitLab is configured and its web server is coming up. This usually takes another minute or two, and this page reloads itself.</p><p>If you still see this after ten minutes, GitLab is not answering: open this service's Deploy Logs on Railway, and check that the service has enough memory.</p>" 10
   say "GitLab is configured; the web server answers in a minute or two."
+  # Close registration once, on the first boot. GitLab keeps this setting in its database
+  # and has no configuration key for it, and its default leaves the sign-up form open on a
+  # public address. The marker keeps a later choice made in the admin area.
+  marker=/etc/gitlab/.railway-signup-closed
+  signup="${GITLAB_SIGNUP_ENABLED:-false}"
+  if [ "${signup,,}" != "true" ] && [ ! -e "$marker" ]; then
+    (
+      for _ in $(seq 1 60); do
+        out=$(gitlab-psql -d gitlabhq_production -tAc "UPDATE application_settings SET signup_enabled = false" 2>&1 | tail -n 1)
+        case "$out" in
+          "UPDATE 0") ;;   # the settings row doesn't exist yet; GitLab creates it as it starts
+          UPDATE*) touch "$marker"; say "registration is closed: only accounts you create can sign in. Change it under Admin > Settings > General > Sign-up restrictions."; exit 0 ;;
+        esac
+        sleep 5
+      done
+      say "could not close registration ($out). New accounts still need your approval; close it under Admin > Settings > General > Sign-up restrictions."
+    ) &
+  fi
   exit 0
 fi
 
@@ -130,11 +148,12 @@ hold() {
   finish
 }
 
-page "GitLab is starting" "<p>The first start takes five to ten minutes while GitLab creates its database. Later starts take two to three. This page reloads itself, and the sign-in page appears when GitLab is ready.</p>" 15
+page "GitLab is starting" "<p>GitLab takes a few minutes to start, and up to ten the first time, while it creates its database. This page reloads itself, and the sign-in page appears when GitLab is ready.</p>" 15
 start_front
 
 # --- Memory check -------------------------------------------------------------------
 mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)
+say "memory limit: ${mem:-unknown} bytes; /dev/shm: $(df -m /dev/shm 2>/dev/null | awk 'NR==2{print $2}') MB."
 case "$mem" in
   ''|max) ;;
   *)
@@ -196,7 +215,7 @@ $user_hook"
 
 [ "$#" -gt 0 ] || set -- /assets/init-container
 if [ "$first_boot" = 1 ]; then
-  say "first boot: GitLab creates its database now, which takes five to ten minutes."
+  say "first boot: GitLab creates its database now, which takes a few minutes."
   [ -n "${GITLAB_ROOT_PASSWORD:-}" ] || say "GITLAB_ROOT_PASSWORD is empty, so GitLab generates the root password: read it within 24 hours from /etc/gitlab/initial_root_password (railway ssh)."
 fi
 

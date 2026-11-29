@@ -27,11 +27,10 @@ unless ENV['RAILWAY_TCP_PROXY_DOMAIN'].to_s.empty? || ENV['RAILWAY_TCP_PROXY_POR
 end
 
 # --- First boot only ---------------------------------------------------------------
-# GitLab reads both of these when it creates its database and never again.
+# GitLab reads the root password when it creates its database and never again.
+# (GITLAB_SIGNUP_ENABLED is applied by the entrypoint: GitLab has no setting for it here.)
 root_password = ENV['GITLAB_ROOT_PASSWORD'].to_s
 gitlab_rails['initial_root_password'] = root_password unless root_password.empty?
-# Closed sign-up: on a public address an open one lets strangers register.
-gitlab_rails['gitlab_signup_enabled'] = (ENV['GITLAB_SIGNUP_ENABLED'].to_s.downcase == 'true')
 
 # --- Email -------------------------------------------------------------------------
 if ENV['SMTP_ADDRESS'].to_s.empty?

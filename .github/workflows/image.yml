@@ -23,11 +23,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      # Also tag with the GitLab version from the Dockerfile's FROM line (19.6.2-ce.0 -> 19.6.2),
+      # so a deployer upgrading by hand can pick a version instead of a commit.
+      - run: echo "GITLAB_VERSION=$(sed -n 's#^FROM gitlab/gitlab-ce:\([0-9.]*\).*##p' Dockerfile)" >> "$GITHUB_ENV"
       - uses: docker/build-push-action@v6
         with:
           push: true
           platforms: linux/amd64
-          tags: ghcr.io/${{ github.repository }}:${{ env.SHORT_SHA }},ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/${{ github.repository }}:${{ env.SHORT_SHA }},ghcr.io/${{ github.repository }}:${{ env.GITLAB_VERSION }},ghcr.io/${{ github.repository }}:latest
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
