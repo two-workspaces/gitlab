@@ -21,7 +21,7 @@ PORT="${PORT:-80}"
 RUN=/run/railway
 VOL=/var/opt/gitlab
 MIN_MB="${GITLAB_MIN_MEMORY_MB:-3500}"
-RETRY_SECONDS=600
+RETRY_SECONDS="${GITLAB_RETRY_SECONDS:-600}"
 
 say() { echo "Railway: $*"; }
 
