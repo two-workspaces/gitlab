@@ -10,7 +10,7 @@
     "restartPolicyMaxRetries": 10
    },
    "source": {
-    "image": "ghcr.io/two-workspaces/gitlab:3b99f31"
+    "image": "ghcr.io/two-workspaces/gitlab:346ec28"
    },
    "variables": {
     "PORT": {

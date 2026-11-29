@@ -46,26 +46,34 @@ HTML
 if [ "${1:-}" = "--configured" ]; then
   page "GitLab is starting" "<p>GitLab is configured and its web server is coming up. This usually takes another minute or two, and this page reloads itself.</p><p>If you still see this after ten minutes, GitLab is not answering: open this service's Deploy Logs on Railway, and check that the service has enough memory.</p>" 10
   say "GitLab is configured; the web server answers in a minute or two."
-  # Close registration once, on the first boot. GitLab keeps this setting in its database
-  # and has no configuration key for it, and its default leaves the sign-up form open on a
-  # public address. The marker keeps a later choice made in the admin area.
-  marker=/etc/gitlab/.railway-signup-closed
-  signup="${GITLAB_SIGNUP_ENABLED:-false}"
-  if [ "${signup,,}" != "true" ] && [ ! -e "$marker" ]; then
-    (
-      for _ in $(seq 1 60); do
-        out=$(gitlab-psql -d gitlabhq_production -tAc "UPDATE application_settings SET signup_enabled = false" 2>&1 | tail -n 1)
-        case "$out" in
-          "UPDATE 0") ;;   # the settings row doesn't exist yet; GitLab creates it as it starts
-          UPDATE*) touch "$marker"; say "registration is closed: only accounts you create can sign in. Change it under Admin > Settings > General > Sign-up restrictions."; exit 0 ;;
-        esac
-        sleep 5
-      done
-      say "could not close registration ($out). New accounts still need your approval; close it under Admin > Settings > General > Sign-up restrictions."
-    ) &
-  fi
   exit 0
 fi
+
+# Close registration once, on the first boot. GitLab keeps this setting in its database and
+# has no configuration key for it, and its default leaves the sign-up form open on a public
+# address. GitLab also caches its settings for a minute, so the front nginx holds visitors
+# on the status page (the $RUN/hold file) until the change is in the database and that
+# minute has passed: the sign-up form is never reachable while it is open. The marker on
+# the volume keeps a later choice made in the admin area.
+SIGNUP_MARKER="$VOL/railway-etc/.railway-signup-closed"
+close_signup() {
+  local out="" i
+  for i in $(seq 1 300); do
+    out=$(gitlab-psql -d gitlabhq_production -tAc "UPDATE application_settings SET signup_enabled = false" 2>&1 | tail -n 1)
+    case "$out" in
+      "UPDATE 0") ;;   # the settings row doesn't exist yet; GitLab creates it as it starts
+      UPDATE*)
+        touch "$SIGNUP_MARKER"
+        sleep 65
+        rm -f "$RUN/hold"
+        say "registration is closed: only accounts you create can sign in. Change it under Admin > Settings > General > Sign-up restrictions."
+        return ;;
+    esac
+    sleep 3
+  done
+  rm -f "$RUN/hold"
+  say "could not close registration ($out). New accounts still need your approval; close it under Admin > Settings > General > Sign-up restrictions."
+}
 
 start_front() {
   mkdir -p "$RUN/www" "$RUN/tmp"
@@ -101,6 +109,8 @@ http {
     }
 
     location / {
+      # First boot only: wait until registration is closed (see close_signup).
+      if (-f $RUN/hold) { return 502; }
       proxy_pass http://127.0.0.1:8929;
       proxy_http_version 1.1;
       proxy_set_header Host \$http_host;
@@ -212,6 +222,12 @@ $user_config"
 user_hook="${GITLAB_POST_RECONFIGURE_SCRIPT:-}"
 export GITLAB_POST_RECONFIGURE_SCRIPT="/usr/local/bin/railway-entrypoint.sh --configured
 $user_hook"
+
+signup="${GITLAB_SIGNUP_ENABLED:-false}"
+if [ "${signup,,}" != "true" ] && [ ! -e "$SIGNUP_MARKER" ]; then
+  touch "$RUN/hold"
+  close_signup &
+fi
 
 [ "$#" -gt 0 ] || set -- /assets/init-container
 if [ "$first_boot" = 1 ]; then
