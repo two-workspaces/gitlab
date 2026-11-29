@@ -17,7 +17,7 @@
 #     logs say so, and it tries again after a pause.
 set -u
 
-PORT="${PORT:-8080}"
+PORT="${PORT:-80}"
 RUN=/run/railway
 VOL=/var/opt/gitlab
 MIN_MB="${GITLAB_MIN_MEMORY_MB:-3500}"
@@ -148,6 +148,13 @@ case "$mem" in
 esac
 
 # --- Variables that would otherwise fail deep inside the first boot -------------------
+# Ports GitLab's own services bind inside the container (Puma is 8080, its nginx 8929).
+case " 22 5432 6379 8060 8065 8075 8080 8082 8083 8090 8092 8150 8151 8153 8154 8155 8181 8929 9090 9093 9100 9121 9168 9187 9229 9236 " in
+  *" $PORT "*)
+    page "PORT $PORT is used inside GitLab" "<p>One of GitLab's own services listens on port $PORT inside the container, so it can't also be the public port. Set <code>PORT</code> back to <code>80</code> on this service, point the domain at port 80 under Settings &gt; Networking, and redeploy.</p>"
+    say "PORT=$PORT is taken by one of GitLab's own services. Set PORT to 80. Not starting GitLab."
+    hold ;;
+esac
 url="${GITLAB_EXTERNAL_URL:-}"
 [ -z "$url" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ] && url="https://$RAILWAY_PUBLIC_DOMAIN"
 if [ -z "$url" ]; then

@@ -10,12 +10,12 @@
     "restartPolicyMaxRetries": 10
    },
    "source": {
-    "image": "ghcr.io/two-workspaces/gitlab:PLACEHOLDER"
+    "image": "ghcr.io/two-workspaces/gitlab:d4f102f"
    },
    "variables": {
     "PORT": {
-     "defaultValue": "8080",
-     "description": "Port the web side listens on; the Railway domain points here. Leave it at 8080.",
+     "defaultValue": "80",
+     "description": "Port the web side listens on; the Railway domain points here. Leave it at 80.",
      "isOptional": false
     },
     "GITLAB_ROOT_PASSWORD": {
@@ -71,8 +71,8 @@
    },
    "networking": {
     "serviceDomains": {
-     "<hasDomain>:8080": {
-      "port": 8080
+     "<hasDomain>:80": {
+      "port": 80
      }
     },
     "tcpProxies": {
