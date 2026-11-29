@@ -4,5 +4,6 @@
   "description": "Self-hosted Git server with CI/CD, issues and merge requests (GitLab CE)",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/gitlab/main/icon.svg",
-  "id": "67e6bf20-1da3-4a96-903e-e812c9de6fdb"
+  "id": "67e6bf20-1da3-4a96-903e-e812c9de6fdb",
+  "published": true
 }
