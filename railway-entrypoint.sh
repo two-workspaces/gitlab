@@ -162,19 +162,29 @@ page "GitLab is starting" "<p>GitLab takes a few minutes to start, and up to ten
 start_front
 
 # --- Memory check -------------------------------------------------------------------
-mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)
-say "memory limit: ${mem:-unknown} bytes; /dev/shm: $(df -m /dev/shm 2>/dev/null | awk 'NR==2{print $2}') MB."
-case "$mem" in
-  ''|max) ;;
-  *)
-    mem_mb=$((mem / 1024 / 1024))
-    if [ "$mem_mb" -lt "$MIN_MB" ]; then
-      need_gb=$(( (MIN_MB + 1023) / 1024 ))
-      page "GitLab needs at least $need_gb GB of memory" "<p>This service is limited to $mem_mb MB. GitLab runs a web server, background workers, Git storage, PostgreSQL and Redis in one container and is killed for lack of memory under about $need_gb GB, so nothing has been started.</p><p>Railway's Free (0.5 GB) and Trial (1 GB) plans are too small. On Hobby or Pro, raise this service's memory limit to $need_gb GB or more under Settings &gt; Resource Limits, then redeploy.</p>"
-      say "this service is limited to $mem_mb MB, under the $MIN_MB MB GitLab needs. Serving instructions on :$PORT instead of starting it."
-      hold
-    fi ;;
-esac
+# Railway shows a service's size in two ways (measured 2026-11-29). On some boots
+# /sys/fs/cgroup/memory.max holds the limit. On others the replica is a small VM, that file
+# is missing, and the RAM in the machine starts at about half the limit (470 MB on a 1 GB
+# service, 982 MB on a 2 GB one, 726 MB on a 0.5 GB one). So: the cgroup limit when it is a
+# number, otherwise twice the machine's RAM as the best estimate of the limit.
+cg=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)
+total_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null)
+[[ "$total_kb" =~ ^[0-9]+$ ]] || total_kb=0
+total_mb=$((total_kb / 1024))
+if [[ "$cg" =~ ^[0-9]+$ ]]; then
+  mem_mb=$((cg / 1024 / 1024)); mem_text="limited to $mem_mb MB"
+elif [ "$total_mb" -gt 0 ]; then
+  mem_mb=$((total_mb * 2)); mem_text="running on a machine with $total_mb MB"
+else
+  mem_mb=0; mem_text=""
+fi
+say "memory: cgroup limit ${cg:-none}, machine RAM $total_mb MB, counted as $mem_mb MB (0 = unknown); /dev/shm $(df -m /dev/shm 2>/dev/null | awk 'NR==2{print $2}') MB."
+if [ "$mem_mb" -gt 0 ] && [ "$mem_mb" -lt "$MIN_MB" ]; then
+  need_gb=$(( (MIN_MB + 1023) / 1024 ))
+  page "GitLab needs at least $need_gb GB of memory" "<p>This service is $mem_text. GitLab runs a web server, background workers, Git storage, PostgreSQL and Redis in one container and is killed for lack of memory under about $need_gb GB, so nothing has been started.</p><p>Railway's Free (0.5 GB) and Trial (1 GB) plans are too small. On Hobby or Pro, raise this service's memory limit to $need_gb GB or more under Settings &gt; Resource Limits, then redeploy.</p>"
+  say "this service is $mem_text, under the $MIN_MB MB GitLab needs. Serving instructions on :$PORT instead of starting it."
+  hold
+fi
 
 # --- Variables that would otherwise fail deep inside the first boot -------------------
 # Ports GitLab's own services bind inside the container (Puma is 8080, its nginx 8929).
