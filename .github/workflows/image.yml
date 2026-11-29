@@ -25,7 +25,7 @@ jobs:
       - run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       # Also tag with the GitLab version from the Dockerfile's FROM line (19.6.2-ce.0 -> 19.6.2),
       # so a deployer upgrading by hand can pick a version instead of a commit.
-      - run: echo "GITLAB_VERSION=$(sed -n 's#^FROM gitlab/gitlab-ce:\([0-9.]*\).*##p' Dockerfile)" >> "$GITHUB_ENV"
+      - run: echo "GITLAB_VERSION=$(sed -n 's#^FROM gitlab/gitlab-ce:\([0-9.]*\).*#\1#p' Dockerfile)" >> "$GITHUB_ENV"
       - uses: docker/build-push-action@v6
         with:
           push: true
