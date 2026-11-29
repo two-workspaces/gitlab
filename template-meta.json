@@ -1,0 +1,7 @@
+{
+  "name": "GitLab",
+  "short_name": "Git Server",
+  "description": "Self-hosted Git server with CI/CD, issues and merge requests (GitLab CE)",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/gitlab/main/icon.svg"
+}
