@@ -14,7 +14,7 @@ Deploy and open the Railway domain. A page says "GitLab is starting" for about f
 
 **Accounts:** registration is closed, so nobody can sign up on your public address. Create users under Admin > Users, or open registration under Admin > Settings > General > Sign-up restrictions. `GITLAB_SIGNUP_ENABLED=true` before the first deploy leaves it open, with new accounts waiting for your approval.
 
-**Cloning:** HTTPS works on the Railway domain with a personal access token as the password. SSH works too, through the Railway TCP proxy that comes with the template: every project's Clone button shows the right `ssh://git@...proxy.rlwy.net:PORT/...` address, and you add your public key under your profile as usual.
+**Cloning:** over HTTPS on the Railway domain, with a personal access token as the password. Git over SSH is off: Railway's rules don't allow SSH daemons, so the template sets `GITLAB_DISABLE_OPENSSH=true` and opens no port 22. To hide the SSH address from Clone buttons, set Admin > Settings > General > Visibility and access controls > Enabled Git access protocols to *Only HTTP(S)*.
 
 **CI/CD runners:** GitLab schedules pipelines, but jobs run on runners, and a runner with the Docker executor needs a Docker daemon that Railway services don't have. Install GitLab Runner on a machine of your own (a small VPS or your laptop) and register it under Admin > CI/CD > Runners. Everything else in CI/CD (pipelines, artifacts, variables, schedules) is served from here.
 

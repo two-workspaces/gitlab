@@ -1,89 +1,91 @@
 {
- "services": {
-  "b1c7435c-f672-4d5a-98bb-5188a61bf8b7": {
-   "icon": "https://raw.githubusercontent.com/two-workspaces/gitlab/main/icon.svg",
-   "name": "GitLab",
-   "deploy": {
-    "startCommand": null,
-    "healthcheckPath": "/-/railway/health",
-    "restartPolicyType": "ON_FAILURE",
-    "restartPolicyMaxRetries": 10
-   },
-   "source": {
-    "image": "ghcr.io/two-workspaces/gitlab:a2851ac"
-   },
-   "variables": {
-    "PORT": {
-     "defaultValue": "80",
-     "description": "Port the web side listens on; the Railway domain points here. Leave it at 80.",
-     "isOptional": false
-    },
-    "GITLAB_ROOT_PASSWORD": {
-     "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
-     "description": "Generated password for the root account: sign in as root with it. Used on the first boot only; change it afterwards under your profile.",
-     "isOptional": false
-    },
-    "GITLAB_EXTERNAL_URL": {
-     "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
-     "description": "Address people reach GitLab at, used in clone URLs and links. Set it to your custom domain when you add one, then redeploy.",
-     "isOptional": false
-    },
-    "GITLAB_SIGNUP_ENABLED": {
-     "defaultValue": "false",
-     "description": "false keeps registration closed, so only accounts you create can sign in. Used on the first boot only; afterwards change it under Admin > Settings > General.",
-     "isOptional": false
-    },
-    "PUMA_WORKERS": {
-     "defaultValue": "0",
-     "description": "Extra web server processes. 0 runs one process, enough for a small team; each worker adds about 1 GB of memory.",
-     "isOptional": true
-    },
-    "SMTP_ADDRESS": {
-     "defaultValue": "",
-     "description": "Optional: SMTP server for GitLab's emails (invitations, password resets, notifications). Empty turns email off. Railway only allows outbound SMTP on the Pro plan.",
-     "isOptional": true
-    },
-    "SMTP_PORT": {
-     "defaultValue": "587",
-     "description": "Optional: SMTP port (587, or 465 for implicit TLS).",
-     "isOptional": true
-    },
-    "SMTP_USER_NAME": {
-     "defaultValue": "",
-     "description": "Optional: SMTP user name.",
-     "isOptional": true
-    },
-    "SMTP_PASSWORD": {
-     "defaultValue": "",
-     "description": "Optional: SMTP password.",
-     "isOptional": true
-    },
-    "SMTP_FROM": {
-     "defaultValue": "",
-     "description": "Optional: sender address, for example gitlab@example.com.",
-     "isOptional": true
-    },
-    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
-     "defaultValue": "120",
-     "description": "Time GitLab gets to stop PostgreSQL cleanly on a redeploy. Leave as is.",
-     "isOptional": false
-    }
-   },
-   "networking": {
-    "serviceDomains": {
-     "<hasDomain>:80": {
-      "port": 80
-     }
-    },
-    "tcpProxies": {
-     "22": {}
-    }
-   },
-   "volumeMounts": {
+  "services": {
     "b1c7435c-f672-4d5a-98bb-5188a61bf8b7": {
-     "mountPath": "/var/opt/gitlab"
+      "icon": "https://raw.githubusercontent.com/two-workspaces/gitlab/main/icon.svg",
+      "name": "GitLab",
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/-/railway/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/two-workspaces/gitlab:a2851ac"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "80",
+          "description": "Port the web side listens on; the Railway domain points here. Leave it at 80.",
+          "isOptional": false
+        },
+        "GITLAB_ROOT_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated password for the root account: sign in as root with it. Used on the first boot only; change it afterwards under your profile.",
+          "isOptional": false
+        },
+        "GITLAB_EXTERNAL_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address people reach GitLab at, used in clone URLs and links. Set it to your custom domain when you add one, then redeploy.",
+          "isOptional": false
+        },
+        "GITLAB_SIGNUP_ENABLED": {
+          "defaultValue": "false",
+          "description": "false keeps registration closed, so only accounts you create can sign in. Used on the first boot only; afterwards change it under Admin > Settings > General.",
+          "isOptional": false
+        },
+        "PUMA_WORKERS": {
+          "defaultValue": "0",
+          "description": "Extra web server processes. 0 runs one process, enough for a small team; each worker adds about 1 GB of memory.",
+          "isOptional": true
+        },
+        "SMTP_ADDRESS": {
+          "defaultValue": "",
+          "description": "Optional: SMTP server for GitLab's emails (invitations, password resets, notifications). Empty turns email off. Railway only allows outbound SMTP on the Pro plan.",
+          "isOptional": true
+        },
+        "SMTP_PORT": {
+          "defaultValue": "587",
+          "description": "Optional: SMTP port (587, or 465 for implicit TLS).",
+          "isOptional": true
+        },
+        "SMTP_USER_NAME": {
+          "defaultValue": "",
+          "description": "Optional: SMTP user name.",
+          "isOptional": true
+        },
+        "SMTP_PASSWORD": {
+          "defaultValue": "",
+          "description": "Optional: SMTP password.",
+          "isOptional": true
+        },
+        "SMTP_FROM": {
+          "defaultValue": "",
+          "description": "Optional: sender address, for example gitlab@example.com.",
+          "isOptional": true
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "120",
+          "description": "Time GitLab gets to stop PostgreSQL cleanly on a redeploy. Leave as is.",
+          "isOptional": false
+        },
+        "GITLAB_DISABLE_OPENSSH": {
+          "isOptional": true,
+          "description": "Keeps GitLab's built-in SSH server off: Railway's rules don't allow SSH daemons. Clone over HTTPS.",
+          "defaultValue": "true"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:80": {
+            "port": 80
+          }
+        }
+      },
+      "volumeMounts": {
+        "b1c7435c-f672-4d5a-98bb-5188a61bf8b7": {
+          "mountPath": "/var/opt/gitlab"
+        }
+      }
     }
-   }
   }
- }
 }
