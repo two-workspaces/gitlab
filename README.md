@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/git-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=gitlab)
 
-GitLab is an open-source DevOps platform and the best-known self-hosted alternative to GitHub: Git repositories with merge requests and code review, issues and boards, a wiki, a package registry, and CI/CD pipelines defined in `.gitlab-ci.yml`. This template runs GitLab Community Edition 19.6 from GitLab's official Omnibus image as one Railway service with one volume: the web app, Git storage, background jobs, PostgreSQL and Redis all run inside it, the way GitLab ships them.
+[GitLab](https://gitlab.com/gitlab-org/gitlab) is an open-source DevOps platform and the best-known self-hosted alternative to GitHub: Git repositories with merge requests and code review, issues and boards, a wiki, a package registry, and CI/CD pipelines defined in `.gitlab-ci.yml`. This template runs GitLab Community Edition 19.6 from GitLab's official Omnibus image as one Railway service with one volume: the web app, Git storage, background jobs, PostgreSQL and Redis all run inside it, the way GitLab ships them.
 
 This is a community template, not made or supported by GitLab Inc.
 
